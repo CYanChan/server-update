@@ -178,7 +178,7 @@ echo
 echo "部署完成。运行: ./start_server.sh"
 """
     start_sh = r"""#!/bin/bash
-# CS2 精简专用服务端 启动脚本 (de_dust2, -insecure)
+# CS2 精简专用服务端 启动脚本 (虚空地图 graphics_settings, -insecure)
 # 网络参数针对 VPN/TUN 链路优化, 避免 NETWORK_DISCONNECT_OVERFLOW
 cd "$(dirname "$0")"
 # ============================================================
@@ -231,18 +231,22 @@ if [ -n "$PASSWORD" ]; then
   PASS_ARGS=(+sv_password "$PASSWORD")
 fi
 exec ./game/bin/linuxsteamrt64/cs2 \
-  -dedicated +map de_dust2 +hostname "SlimTest" \
-  -maxplayers 12 $BIND_IP -port 27015 \
+  -dedicated +map "${CS2_MAP:-graphics_settings}" \
+  +hostname "${CS2_HOSTNAME:-cs2.quest-gs1-void}" \
+  -maxplayers "${CS2_MAXPLAYERS:-64}" $BIND_IP -port 27015 \
   -insecure -condebug +game_type 0 +game_mode 0 \
+  +mp_autokick 0 +sv_kick_players_with_cooldown 0 \
+  +sv_human_autojoin_team 1 +sv_disable_teamselect_menu 1 \
+  +mp_spectators_max 64 \
   +sv_pure 0 +sv_cheats 1 +sv_lan $SV_LAN $NET_ARGS +sv_maxrate 0 \
   +sv_minrate 100000 +sv_maxupdaterate 128 +sv_maxcmdrate 128 \
   +net_maxroutable 1200 ${PASS_ARGS[@]+"${PASS_ARGS[@]}"}
 """
-    readme = """CS2 精简专用服务端 - Linux 版 (de_dust2)
+    readme = """CS2 精简专用服务端 - Linux 版 (虚空地图 graphics_settings)
 =========================================
 
-- 体积: 解压后约 1.7GB (原版 72.3GB)
-- 单地图: de_dust2
+- 体积: 解压后约 475MB (原版 72.3GB)
+- 单地图: graphics_settings (虚空地图, 强制观战)
 - 运行模式: -insecure (无 VAC)
 
 部署
@@ -307,7 +311,7 @@ def assemble_windows(extra_maps=None):
 
 def _write_windows_scripts():
     bat = r"""@echo off
-rem CS2 Windows 精简服务端 启动脚本 (de_dust2, -insecure)
+rem CS2 Windows 精简服务端 启动脚本 (虚空地图 graphics_settings, -insecure)
 rem 网络参数针对 VPN/TUN 链路优化, 避免 NETWORK_DISCONNECT_OVERFLOW
 cd /d "%~dp0"
 rem ---------- network mode ----------
@@ -346,13 +350,13 @@ rem ---------- server password ----------
 rem CS2_PASSWORD: default empty = no password; if set adds +sv_password.
 set "PASS_ARGS="
 if defined CS2_PASSWORD set "PASS_ARGS=+sv_password "%CS2_PASSWORD%""
-game\bin\win64\cs2.exe -dedicated +map de_dust2 +hostname "SlimTest" -maxplayers 12 %BIND_IP% -port 27015 -insecure -condebug +game_type 0 +game_mode 0 +sv_pure 0 +sv_cheats 1 +sv_lan %SV_LAN% %NET_ARGS% +sv_maxrate 0 +sv_minrate 100000 +sv_maxupdaterate 128 +sv_maxcmdrate 128 +net_maxroutable 1200 %PASS_ARGS%
+game\bin\win64\cs2.exe -dedicated +map graphics_settings +hostname "cs2.quest-gs1-void" -maxplayers 64 %BIND_IP% -port 27015 -insecure -condebug +game_type 0 +game_mode 0 +mp_autokick 0 +sv_kick_players_with_cooldown 0 +sv_human_autojoin_team 1 +sv_disable_teamselect_menu 1 +mp_spectators_max 64 +sv_pure 0 +sv_cheats 1 +sv_lan %SV_LAN% %NET_ARGS% +sv_maxrate 0 +sv_minrate 100000 +sv_maxupdaterate 128 +sv_maxcmdrate 128 +net_maxroutable 1200 %PASS_ARGS%
 """
-    readme = """CS2 精简专用服务端 - Windows 版 (de_dust2)
+    readme = """CS2 精简专用服务端 - Windows 版 (虚空地图 graphics_settings)
 ===========================================
 
 - 体积: 解压后约 1.9GB (原版 72.3GB)
-- 单地图: de_dust2
+- 单地图: graphics_settings (虚空地图, 强制观战)
 - 运行模式: -insecure (无 VAC)
 
 依赖
@@ -414,7 +418,7 @@ def main():
     ap.add_argument("--base-dir", default=r"C:\Users\Administrator\cs2-replica",
                     help="工作目录（含 depot/ 和 loose/），默认 cs2-replica")
     ap.add_argument("--maps", default="",
-                    help="额外地图名，逗号分隔，如 de_mirage,de_inferno（de_dust2 始终包含）")
+                    help="额外地图名，逗号分隔，如 de_mirage,de_inferno（默认仅内置 graphics_settings）")
     ap.add_argument("--platforms", default="linux,win64",
                     help="要组装的平台，逗号分隔（linux/win64），默认两个都组装")
     args = ap.parse_args()

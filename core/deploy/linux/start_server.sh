@@ -1,5 +1,5 @@
 #!/bin/bash
-# CS2 精简专用服务端 启动脚本 (de_dust2, -insecure)
+# CS2 精简专用服务端 启动脚本 (虚空地图 graphics_settings, -insecure)
 #
 # 分段式交互菜单（仅首次交互启动时显示，之后不再打扰）：
 #   bash start_server.sh             首次交互启动显示菜单，之后直接完整启动
@@ -309,9 +309,13 @@ if [ -n "$PASSWORD" ]; then
 fi
 
 exec ./game/bin/linuxsteamrt64/cs2 \
-  -dedicated +map de_dust2 +hostname "SlimTest" \
-  -maxplayers 12 $BIND_IP -port "$PORT" \
+  -dedicated +map graphics_settings \
+  +hostname "${CS2_HOSTNAME:-cs2.quest-gs1-void}" \
+  -maxplayers "${CS2_MAXPLAYERS:-64}" $BIND_IP -port "$PORT" \
   -insecure -condebug +game_type 0 +game_mode 0 \
+  +mp_autokick 0 +sv_kick_players_with_cooldown 0 \
+  +sv_human_autojoin_team 1 +sv_disable_teamselect_menu 1 \
+  +mp_spectators_max 64 \
   +sv_pure 0 +sv_cheats 1 \
   +sv_lan $SV_LAN $NET_ARGS +sv_maxrate 0 +sv_minrate 100000 \
   +sv_maxupdaterate 128 +sv_maxcmdrate 128 +net_maxroutable 1200 \

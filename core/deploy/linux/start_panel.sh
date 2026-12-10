@@ -20,7 +20,7 @@
 #   - 已安装：自动链接 steamclient.so + V8 符号链接后启动服务端
 #
 # 可用环境变量：
-#   CS2_MAPS      选配地图，逗号分隔（默认 de_dust2）
+#   CS2_MAPS      选配地图，逗号分隔（默认 graphics_settings 虚空地图）
 #   CS2_FEATURES  选配功能，逗号分隔（默认空）
 #   CS2_SLIM_DIR  精简树路径（默认 $HOME/cs2-slim-build/slim）
 #   CS2_PORT      指定端口（默认 27015；面板参数 SERVER_PORT 优先于它）
@@ -70,9 +70,9 @@ CS2_BIN="$SLIM_DIR/game/bin/linuxsteamrt64/cs2"
 # ---------- 1. 未安装时自动一键安装 ----------
 if [ ! -x "$CS2_BIN" ]; then
   echo "[cs2slim] 未检测到精简服务端，开始自动安装（prebuilt 模式）..."
-  echo "[cs2slim] 地图: ${CS2_MAPS:-de_dust2} / 功能: ${CS2_FEATURES:-无}"
+  echo "[cs2slim] 地图: ${CS2_MAPS:-graphics_settings} / 功能: ${CS2_FEATURES:-无}"
   export CS2_MODE=prebuilt
-  export CS2_MAPS="${CS2_MAPS:-de_dust2}"
+  export CS2_MAPS="${CS2_MAPS:-graphics_settings}"
   export CS2_FEATURES="${CS2_FEATURES:-}"
   export CS2_PANEL=1
   # 一键脚本固定输出到 $CS2_WORKDIR/slim：把工作目录指向 CS2_SLIM_DIR 的父目录，
@@ -362,9 +362,13 @@ fi
 
 # ---------- 7. 启动服务端 ----------
 exec ./game/bin/linuxsteamrt64/cs2 \
-  -dedicated +map de_dust2 +hostname "SlimTest" \
-  -maxplayers 12 $BIND_IP -port "$PORT" \
+  -dedicated +map "${CS2_MAP:-graphics_settings}" \
+  +hostname "${CS2_HOSTNAME:-cs2.quest-gs1-void}" \
+  -maxplayers "${CS2_MAXPLAYERS:-64}" $BIND_IP -port "$PORT" \
   -insecure -condebug +game_type 0 +game_mode 0 \
+  +mp_autokick 0 +sv_kick_players_with_cooldown 0 \
+  +sv_human_autojoin_team 1 +sv_disable_teamselect_menu 1 \
+  +mp_spectators_max 64 \
   +sv_pure 0 +sv_cheats 1 \
   +sv_lan $SV_LAN $NET_ARGS +sv_maxrate 0 +sv_minrate 100000 \
   +sv_maxupdaterate 128 +sv_maxcmdrate 128 +net_maxroutable 1200 \

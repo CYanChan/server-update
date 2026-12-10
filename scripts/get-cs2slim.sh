@@ -7,7 +7,7 @@
 #
 # 环境变量（可选）:
 #   CS2_MODE       source(默认, 从 depot 构建) | prebuilt(直接拉取 Release 包拼装)
-#   CS2_MAPS      逗号分隔地图列表, 默认 de_dust2
+#   CS2_MAPS      逗号分隔地图列表, 默认 graphics_settings(虚空地图)
 #   CS2_FEATURES  逗号分隔功能列表, 默认空
 #   CS2_WORKDIR   工作目录, 默认 $HOME/cs2-slim-build
 #   CS2_PACKAGE   1=完成后打包 tar.gz, 默认 0
@@ -30,13 +30,13 @@
 #   正确: export CS2_MODE=prebuilt CS2_MAPS=...; curl ... | bash
 #
 # 示例:
-#   export CS2_MODE=prebuilt CS2_MAPS=de_dust2,de_mirage CS2_FEATURES=bots
-#   curl -fsSL https://raw.githubusercontent.com/CYanChan/cs2-slim-replica/main/scripts/get-cs2slim.sh | bash
+#   export CS2_MODE=prebuilt CS2_MAPS=graphics_settings,de_mirage CS2_FEATURES=bots
+#   curl -fsSL https://raw.githubusercontent.com/CYanChan/server-update/main/scripts/get-cs2slim.sh | bash
 #
 set -euo pipefail
 
 # --- 配置 ---
-MAPS="${CS2_MAPS:-de_dust2}"
+MAPS="${CS2_MAPS:-graphics_settings}"
 FEATURES="${CS2_FEATURES:-}"
 WORKDIR="${CS2_WORKDIR:-$HOME/cs2-slim-build}"
 PACKAGE="${CS2_PACKAGE:-0}"

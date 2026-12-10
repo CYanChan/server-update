@@ -482,8 +482,8 @@ def cmd_init(args, cfg):
             "features": [],
             "workdir": "./cs2-build",
             "server": {
-                "hostname": "SlimTest",
-                "maxplayers": 12,
+                "hostname": "cs2.quest-gs1-void",
+                "maxplayers": 64,
                 "port": 27015,
                 "insecure": True,
                 "sv_pure": 0,
@@ -736,8 +736,8 @@ def cmd_run(args, cfg):
             or 27015)
     params = [
         exe, "-dedicated", "+map", args.map,
-        "+hostname", srv.get("hostname") or "SlimTest",
-        "-maxplayers", str(srv.get("maxplayers") or 12),
+        "+hostname", srv.get("hostname") or "cs2.quest-gs1-void",
+        "-maxplayers", str(srv.get("maxplayers") or 64),
         "-port", str(port),
         "-insecure", "-condebug", "+game_type", "0", "+game_mode", "0",
         "+sv_pure", str(srv.get("sv_pure") or 0),
