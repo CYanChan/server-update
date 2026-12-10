@@ -97,6 +97,35 @@ def copy_shared_content(dst, extra_maps=None):
         copy_file(os.path.join(SHARED, "game", "core", f), os.path.join(dst, "game", "core", f))
 
 
+def _link_v8_libs(tree_root):
+    """在 game/csgo/bin/linuxsteamrt64 下为 V8 库创建相对符号链接。
+
+    ★ 2026-12-10: 原先只有 setup.sh（一次性部署脚本）里建这些链接，
+      而自动更新分发时不会执行 setup.sh → 每次 OTA 更新后 V8 链接丢失，
+      libserver.so 加载失败（libv8.so: cannot open shared object file）、
+      服务器起不来。现在改为打包阶段就在树内建好，随包分发。
+    """
+    v8_dir = os.path.join(tree_root, "game", "bin", "linuxsteamrt64")
+    dst_dir = os.path.join(tree_root, "game", "csgo", "bin", "linuxsteamrt64")
+    if not os.path.isdir(dst_dir):
+        return
+    names = ["libv8.so", "libv8system.so", "libv8_icui18n.so", "libv8_icuuc.so",
+             "libv8_libbase.so", "libv8_libcpp.so", "libv8_libplatform.so", "libv8_zlib.so"]
+    linked = 0
+    for f in names:
+        if not os.path.exists(os.path.join(v8_dir, f)):
+            continue
+        link = os.path.join(dst_dir, f)
+        if os.path.islink(link) or os.path.exists(link):
+            try:
+                os.remove(link)
+            except OSError:
+                continue
+        os.symlink(os.path.join("..", "..", "..", "bin", "linuxsteamrt64", f), link)
+        linked += 1
+    print(f"  + V8 符号链接 {linked} 个（随包分发，OTA 后不再丢失）")
+
+
 def assemble_linux(extra_maps=None):
     print("=== Linux 精简树 ===")
     clear_tree(SLIM)
@@ -106,6 +135,7 @@ def assemble_linux(extra_maps=None):
               os.path.join(SLIM, "game", "csgo", "bin", "linuxsteamrt64"))
     copy_shared_content(SLIM, extra_maps)
     copy_file(STEAMCLIENT_SO, os.path.join(SLIM, "steamclient.so"))
+    _link_v8_libs(SLIM)
     _write_linux_scripts()
 
 
