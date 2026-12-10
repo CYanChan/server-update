@@ -47,23 +47,35 @@ jobs:
           echo "buildid=$BID" >> "$GITHUB_OUTPUT"
           echo "本次重建 buildid=$BID"
 
+      - name: Compute pack fingerprint
+        id: fingerprint
+        run: |
+          set -euo pipefail
+          # 打包源码指纹：buildid 不变但启动脚本/地图清单/裁剪规则改动时，
+          # 包内容其实已经变了。把它并入幂等键，否则修复被旧包复用吞掉。
+          FP=$(python3 scripts/updater/pack-fingerprint.py)
+          echo "fingerprint=$FP" >> "$GITHUB_OUTPUT"
+          echo "打包内容指纹 = $FP"
+
       - name: Compute next version and create release
         id: version
         run: |
           set -euo pipefail
           REPO="$GITHUB_REPOSITORY"
           BID="${{ steps.buildid.outputs.buildid }}"
+          FP="${{ steps.fingerprint.outputs.fingerprint }}"
 
-          # 幂等：同一个 buildid 已有 Release 就复用，避免重复重建把版本号
-          # 一路刷成 v1.5.0/v1.6.0/v1.7.0 而内容完全相同。
+          # 幂等键 = buildid + 打包内容指纹。
+          # 只比 buildid 会把"改了打包源码但游戏没更新"的情况误判为同一个包。
+          MARKER="buildid ${BID} pack ${FP:0:12}"
           EXISTING=""
           if [ -n "$BID" ] && [ "$BID" != "manual" ]; then
             EXISTING=$(gh release list --repo "$REPO" --limit 100 --json tagName,name \
-                       --jq ".[] | select(.name | test(\"buildid ${BID}\\b\")) | .tagName" \
+                       --jq ".[] | select(.name | contains(\"$MARKER\")) | .tagName" \
                        2>/dev/null | head -n1 || true)
           fi
           if [ -n "$EXISTING" ]; then
-            echo "buildid $BID 已有 Release $EXISTING，直接复用（幂等，不重复重建）"
+            echo "buildid $BID + 指纹 ${FP:0:12} 已有 Release $EXISTING，直接复用（幂等）"
             echo "tag=$EXISTING"  >> "$GITHUB_OUTPUT"
             echo "reuse=true"     >> "$GITHUB_OUTPUT"
             exit 0
@@ -105,8 +117,8 @@ jobs:
             echo "Release $NEXT 已存在，直接复用"
           else
             gh release create "$NEXT" --repo "$REPO" \
-              --title "CS2 Slim 精简服务端 ${TITLE_VER} (CS2 buildid ${BID})" \
-              --notes "由本仓库 CI 从 Steam depot 直连重建（buildid ${BID}）。
+              --title "CS2 Slim 精简服务端 ${TITLE_VER} (CS2 buildid ${BID} pack ${FP:0:12})" \
+              --notes "由本仓库 CI 从 Steam depot 直连重建（buildid ${BID}，打包内容指纹 ${FP:0:12}）。
 
           - Linux 核心包: cs2-slim.tar.gz" \
               --latest=false

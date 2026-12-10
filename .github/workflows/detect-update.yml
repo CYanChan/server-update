@@ -39,6 +39,9 @@ on:
     paths:
       - 'state/**'
       - 'scripts/**'
+      - 'core/**'
+      - 'registry/**'
+      - 'cs2slim.py'
       - '.github/workflows/**'
   workflow_dispatch:
 
@@ -86,6 +89,14 @@ jobs:
           NEW_BID=$(python3 -c "import json;print(json.load(open('current.json'))['buildid'])")
           NEW_DEPOTS=$(python3 -c "import json;print(json.dumps(json.load(open('current.json')).get('depots',{}),sort_keys=True))")
 
+          # 打包内容指纹：buildid 不变但启动脚本/地图清单/裁剪规则改动时，
+          # 包内容已变，必须重建，否则修复永远进不了 Release。
+          NEW_FP=$(python3 scripts/updater/pack-fingerprint.py)
+          echo "pack fingerprint = $NEW_FP"
+          echo "pack_fingerprint=$NEW_FP" >> "$GITHUB_OUTPUT"
+          OLD_FP=$(python3 -c "import json;print(json.load(open('state/buildid.json')).get('pack_fingerprint',''))" 2>/dev/null || echo "")
+          echo "old pack fingerprint = ${OLD_FP:-<空>}"
+
           if [ ! -f state/buildid.json ]; then
             echo "first_run=true" >> "$GITHUB_OUTPUT"
             echo "changed=false"  >> "$GITHUB_OUTPUT"
@@ -112,6 +123,10 @@ jobs:
             echo "changed=true"   >> "$GITHUB_OUTPUT"
             echo "reason=buildid" >> "$GITHUB_OUTPUT"
             echo "检测到 buildid 变化: $OLD_BID -> $NEW_BID"
+          elif [ "$OLD_FP" != "$NEW_FP" ]; then
+            echo "changed=true"   >> "$GITHUB_OUTPUT"
+            echo "reason=pack"    >> "$GITHUB_OUTPUT"
+            echo "buildid 未变，但打包源码指纹变化: ${OLD_FP:-<空>} -> $NEW_FP，需要重建"
           elif [ -n "$NEW_DEPOTS" ] && [ "$NEW_DEPOTS" != "{}" ] && [ "$OLD_DEPOTS" != "$NEW_DEPOTS" ]; then
             # 兜底：buildid 未变但 depot manifest 变了（热更/回滚），同样需要重建
             echo "changed=true"  >> "$GITHUB_OUTPUT"
@@ -129,6 +144,9 @@ jobs:
           set -euo pipefail
           mkdir -p state
           cp current.json state/buildid.json
+          # 把本次打包内容指纹一并写入状态，作为下轮比对的基线。
+          # 不写入的话旧指纹恒为空，会每轮都判定"需要重建"。
+          python3 -c "import json,sys; p='state/buildid.json'; d=json.load(open(p)); d['pack_fingerprint']=sys.argv[1]; json.dump(d,open(p,'w'),indent=2)" "${{ steps.compare.outputs.pack_fingerprint }}"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add state/buildid.json
@@ -137,7 +155,8 @@ jobs:
             exit 0
           fi
           BID=$(python3 -c "import json;print(json.load(open('current.json'))['buildid'])")
-          git commit -m "chore: CS2 buildid updated to ${BID}"
+          REASON="${{ steps.compare.outputs.reason }}"
+          git commit -m "chore: CS2 buildid updated to ${BID} (${REASON:-state})"
           # 重试推送，避免与并发 run 抢 head
           for i in 1 2 3; do
             if git push; then echo "push ok"; exit 0; fi
