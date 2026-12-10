@@ -139,6 +139,20 @@ jobs:
           workdir: ./cs2-build
           EOF
 
+      - name: Seed builtin void map
+        run: |
+          set -euo pipefail
+          # ★ 2026-12-10: graphics_settings.vpk 是自建虚空地图, Steam depot 里没有,
+          #   必须在下载 depot 之前预置到共享 depot 的 maps/ 下,
+          #   否则 rebuild_slim.py 复制不到、精简包内缺图导致服务器起不来。
+          SRC=core/maps/graphics_settings.vpk
+          DST=cs2-build/depot/2347770/game/csgo/maps
+          test -f "$SRC" || { echo "::error::缺少 $SRC"; exit 1; }
+          mkdir -p "$DST"
+          cp -f "$SRC" "$DST/graphics_settings.vpk"
+          ls -lh "$DST/graphics_settings.vpk"
+          sha256sum "$DST/graphics_settings.vpk"
+
       - name: Download depots
         run: python cs2slim.py download --config slim-linux.yaml --depot-tool "$PWD/cs2-build/tools/DepotDownloader"
 
@@ -190,6 +204,17 @@ jobs:
           features: []
           workdir: ./cs2-build
           EOF
+
+      - name: Seed builtin void map
+        run: |
+          set -euo pipefail
+          SRC=core/maps/graphics_settings.vpk
+          DST=cs2-build/depot/2347770/game/csgo/maps
+          test -f "$SRC" || { echo "::error::缺少 $SRC"; exit 1; }
+          mkdir -p "$DST"
+          cp -f "$SRC" "$DST/graphics_settings.vpk"
+          ls -lh "$DST/graphics_settings.vpk"
+          sha256sum "$DST/graphics_settings.vpk"
 
       - name: Download depots
         run: python cs2slim.py download --config slim-win.yaml --depot-tool "$PWD/cs2-build/tools/DepotDownloader"

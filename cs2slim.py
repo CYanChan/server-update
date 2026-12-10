@@ -149,16 +149,34 @@ def load_registry(name, registry_base=None):
     sys.exit(f"找不到注册表: {name}")
 
 
+# 核心包内建地图（已随包分发，组件模式不再单独下载）
+BUILTIN_MAPS = ("graphics_settings",)
+
+
+def is_builtin_map(name):
+    return name in BUILTIN_MAPS
+
+
 def parse_csv(value):
     if isinstance(value, str):
         return [v.strip() for v in value.split(",") if v.strip()]
     return list(value or [])
 
 
+# 未显式配置 maps 时的默认地图组件。
+# ★ 2026-12-10: 本站只做虚空服(forced spectator), 默认即 graphics_settings,
+#   不再默认携带 de_dust2。
+DEFAULT_MAPS = ("graphics_settings",)
+
+
 def resolve_maps(cfg):
-    maps = parse_csv(cfg.get("maps") or ["de_dust2"])
-    if "de_dust2" not in maps:
-        maps.insert(0, "de_dust2")  # 核心地图必含
+    # ★ 2026-12-10: 不再强制注入 de_dust2。
+    #   原实现 `if "de_dust2" not in maps: maps.insert(0, "de_dust2")` 会让
+    #   任何配置都额外带上 dust2 地图(约 1.2GB 级别), 而本站只需要虚空地图
+    #   graphics_settings。现改为: 配置里写什么就下载什么; 留空则用 DEFAULT_MAPS。
+    maps = parse_csv(cfg.get("maps"))
+    if not maps:
+        maps = list(DEFAULT_MAPS)
     return maps
 
 
@@ -460,7 +478,7 @@ def cmd_init(args, cfg):
         # 输出真正的 JSON 模板（load_config 对 .json 走 json.loads）
         template = {
             "platform": "win64",
-            "maps": ["de_dust2"],
+            "maps": ["graphics_settings"],
             "features": [],
             "workdir": "./cs2-build",
             "server": {
@@ -634,7 +652,7 @@ def cmd_build(args, cfg):
     workdir = os.path.abspath(cfg.get("workdir") or "./cs2-build")
     platform = cfg.get("platform") or "win64"
     maps = resolve_maps(cfg)
-    extra = [m for m in maps if m != "de_dust2"]
+    extra = [m for m in maps if not is_builtin_map(m)]
 
     # 前置检查：depot 缺失时给出友好提示，而不是 Python traceback
     depot_shared = os.path.join(workdir, "depot", "2347770")
@@ -822,7 +840,7 @@ def cmd_prebuilt(args, cfg):
         print(f"  解压到: {tree}")
         reg_maps = load_registry("maps.json", cfg.get("registry_base"))
         for m in resolve_maps(cfg):
-            if m == "de_dust2":
+            if is_builtin_map(m):
                 continue
             meta = reg_maps.get("maps", {}).get(m)
             if meta is None:
@@ -874,7 +892,7 @@ def cmd_prebuilt(args, cfg):
     maps = resolve_maps(cfg)
     reg_maps = load_registry("maps.json", cfg.get("registry_base"))
     for m in maps:
-        if m == "de_dust2":
+        if is_builtin_map(m):
             continue
         meta = reg_maps.get("maps", {}).get(m)
         if meta is None:
@@ -883,7 +901,7 @@ def cmd_prebuilt(args, cfg):
         if not url:
             sys.exit(
                 f"错误: 地图 {m} 暂无预构建包，prebuilt 模式无法安装。\n"
-                "当前 prebuilt 模式仅支持核心包内置的 de_dust2。\n"
+                "当前 prebuilt 模式仅支持核心包内置的地图（graphics_settings）。\n"
                 "如需其他地图，请改用 source 模式（CS2_MODE=source）重新执行。"
             )
         mzip = os.path.join(workdir, f"{m}.zip")
@@ -974,7 +992,7 @@ def main():
     p_pk.set_defaults(func=cmd_package)
 
     p_run = sub.add_parser("run", help="启动服务端")
-    p_run.add_argument("--map", default="de_dust2")
+    p_run.add_argument("--map", default="graphics_settings")
     add_common(p_run)
     p_run.set_defaults(func=cmd_run)
 

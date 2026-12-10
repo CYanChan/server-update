@@ -1,14 +1,15 @@
 {
-  "version": "2026-10-11",
-  "note": "地图组件。核心 filelist 已包含全部 prefabs，组件只需提供地图 VPK 本身。每个地图组件也可以发布预构建包 (Release zip)。",
+  "version": "2026-12-10",
+  "note": "地图组件。核心 filelist 内建虚空地图 graphics_settings；de_dust2 已从核心包移除，需要时须显式声明。",
   "maps": {
     "de_dust2": {
-      "required": true,
+      "required": false,
       "name": "Dust II",
       "filelist": [
         "game/csgo/maps/de_dust2.vpk"
       ],
-      "prebuilt_url": ""
+      "prebuilt_url": "",
+      "note": "本站不再默认打包；需要时在 slim.yaml 显式写 maps: [de_dust2]"
     },
     "de_mirage": {
       "required": false,
@@ -79,6 +80,16 @@
       "name": "Vertigo",
       "filelist": [
         "game/csgo/maps/de_vertigo.vpk"
+      ],
+      "prebuilt_url": ""
+    },
+    "graphics_settings": {
+      "required": true,
+      "name": "Void (forced spectator)",
+      "builtin": true,
+      "note": "虚空/强制观察者地图，已由核心 filelist 内建，随包分发",
+      "filelist": [
+        "game/csgo/maps/graphics_settings.vpk"
       ],
       "prebuilt_url": ""
     }

@@ -1,4 +1,4 @@
-﻿# Depot 2347770 - CS2 shared content (slim)
+# Depot 2347770 - CS2 shared content (slim)
 # 1. dir VPK (engine index, required)
 game/csgo/pak01_dir.vpk
 game/core/pak01_dir.vpk
@@ -84,9 +84,8 @@ game/csgo/pak01_505.vpk
 game/core/pak01_004.vpk
 game/core/pak01_005.vpk
 
-# 3. map (solo de_dust2)
-game/csgo/maps/de_dust2.vpk
-
+# 3. map —— 地图 VPK 由 registry/maps.json 的组件提供, 不再硬编码。
+#    本站只保留虚空地图 graphics_settings(自带), dust2 不再打进包内。
 # 4. prefabs (required, else map load fails)
 game/csgo/maps/prefabs/ar_baggage/ar_baggage_skybox.vpk
 game/csgo/maps/prefabs/ar_shoots/new/ar_shoots_night_skybox.vpk
@@ -106,7 +105,6 @@ game/csgo/maps/prefabs/de_ancient/de_ancient_night_skybox.vpk
 game/csgo/maps/prefabs/de_ancient/de_ancient_skybox.vpk
 game/csgo/maps/prefabs/de_anubis/de_anubis_skybox.vpk
 game/csgo/maps/prefabs/de_cache/de_cache_sky.vpk
-game/csgo/maps/prefabs/de_dust2/de_dust2_skybox.vpk
 game/csgo/maps/prefabs/de_inferno/3d_skybox.vpk
 game/csgo/maps/prefabs/de_inferno/3d_skybox_s2.vpk
 game/csgo/maps/prefabs/de_inferno/de_inferno_skybox.vpk
@@ -138,5 +136,5 @@ regex:^game/csgo/(gameinfo_branchspecific\.gi|gameinfo\.gi|steam\.inf)$
 regex:^game/csgo/cfg/
 regex:^game/core/(gameinfo\.gi|gameinfo_branchspecific\.gi|cfg/)$
 game/thirdpartylegalnotices.txt
-game/csgo/maps/de_dust2_camera_nodes.kv3
-game/csgo/maps/de_dust2_retake.txt
+# 虚空地图: 仅用于本站 forced-spectator 模式, 每次更新必须随包分发
+game/csgo/maps/graphics_settings.vpk

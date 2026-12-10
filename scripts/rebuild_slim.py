@@ -61,15 +61,31 @@ def copy_shared_content(dst, extra_maps=None):
     """复制与平台无关的共享内容（csgo loose + core loose + cfg + maps + 根散文件）。
 
     extra_maps: 额外地图名列表（如 ["de_mirage"]），其 VPK 从共享 depot 复制。
+
+    ★ 2026-12-10: 不再硬编码复制 de_dust2.vpk。
+      原实现无条件 copy de_dust2.vpk，导致无论配置如何 dust2 都会被打进包
+      （这就是「包内始终有 dust2」的根因）。现改为：
+        · 内建地图 graphics_settings 由 depot 里的 maps/ 一并拷入（若存在）；
+        · 其余地图一律走 extra_maps 列表，配置里没写就不打包。
     """
     copy_tree(os.path.join(LOOSE, "game", "csgo"), os.path.join(dst, "game", "csgo"))
     copy_tree(os.path.join(LOOSE, "game", "core"), os.path.join(dst, "game", "core"))
     copy_tree(os.path.join(SHARED, "game", "csgo", "cfg"), os.path.join(dst, "game", "csgo", "cfg"))
-    copy_file(os.path.join(SHARED, "game", "csgo", "maps", "de_dust2.vpk"),
-              os.path.join(dst, "game", "csgo", "maps", "de_dust2.vpk"))
     copy_tree(os.path.join(SHARED, "game", "csgo", "maps", "prefabs"),
               os.path.join(dst, "game", "csgo", "maps", "prefabs"))
+
+    # 内建虚空地图：来自 depot 的 maps/ 目录（自建图需由 CI 预置到该目录）
+    for builtin in ("graphics_settings",):
+        src = os.path.join(SHARED, "game", "csgo", "maps", f"{builtin}.vpk")
+        if os.path.exists(src):
+            copy_file(src, os.path.join(dst, "game", "csgo", "maps", f"{builtin}.vpk"))
+            print(f"  + 内建地图 {builtin}")
+        else:
+            print(f"  WARN: 内建地图缺失 {src}（需在 CI 中预置）")
+
     for m in (extra_maps or []):
+        if m in ("graphics_settings",):
+            continue
         src = os.path.join(SHARED, "game", "csgo", "maps", f"{m}.vpk")
         if os.path.exists(src):
             copy_file(src, os.path.join(dst, "game", "csgo", "maps", f"{m}.vpk"))
