@@ -1,9 +1,10 @@
 name: Detect Update
 
-# 2026-10-31: 本仓库为 fork, 执行 Actions 需在网页上启用一次。
-#   启用后 push 与 schedule 均应生效。
+# 2026-12-10: 仓库已从 fork 迁出为独立公开仓库 CYanChan/server-update。
+#   fork 身份已被 GitHub 解除，schedule 触发不再受"fork 默认禁用"限制。
+#   旧仓库 data 集合见文末排障记录（历史保留，勿删）。
 
-# 每 15 分钟检测一次 CS2 是否更新（数据源：SteamCMD +app_info_print 730，直连 Steam）。
+# 每 15 分钟检测一次 CS2 是否更新（数据源：api.steamcmd.net 镜像，直连 Steam）。
 # 检测到变化时：
 #   1. 更新 state/buildid.json
 #   2. 触发 Rebuild Slim Packages 工作流，从 Steam depot 重建并发布新 Release
@@ -16,10 +17,10 @@ name: Detect Update
 # ============================================================================
 # 触发方式(2026-10-31 排障记录, 踩过的坑都在这)
 #
-# 1) schedule: 本仓库是 cyqmq/cs2-slim-replica 的 fork。
-#    GitHub 对 fork 的 schedule 触发器默认禁用，所以 cron 从未运行过
-#    (API 里 workflow_runs total 一直是 1，那唯一一条还是手工 workflow_dispatch)。
-#    必须在网页 Actions 页点一次 "I understand my workflows, go ahead and enable them"。
+# 1) schedule: 旧仓库曾是 cyqmq/cs2-slim-replica 的 fork。
+#    GitHub 对 fork 的 schedule 触发器默认禁用，所以 cron 从未运行过。
+#    迁移到独立仓库 CYanChan/server-update 后该限制解除；若仍不触发，
+#    去 Actions 页点一次 "I understand my workflows, go ahead and enable them"。
 #
 # 2) push: 即便启用后，改这个文件的触发器定义也【不会】立刻生效 ——
 #    GitHub 会缓存老工作流的定义。实测: 同一个 commit 里新加的 ping-test.yml

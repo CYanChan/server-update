@@ -28,7 +28,7 @@ import time
 import urllib.request
 
 APPID = 730
-UA = "cs2-slim-replica-updater/2.0 (+https://github.com/CYanChan/cs2-slim-replica)"
+UA = "cs2-slim-updater/2.1 (+https://github.com/CYanChan/server-update)"
 
 # 关心的 depot: 2347770=共享内容, 2347773=Linux 服务端二进制, 2347771=Windows 服务端二进制
 DEPOTS = ("2347770", "2347773", "2347771")

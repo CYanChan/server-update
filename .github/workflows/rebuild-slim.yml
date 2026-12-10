@@ -5,7 +5,7 @@ name: Rebuild Slim Packages
 #   2. build-linux / build-windows: 并行从 depot 重建 Linux/Windows 核心包并上传
 #   3. finalize: 将新 Release 标记为 Latest
 #
-# 本工作流只操作当前仓库（cs2-slim-replica），使用 GITHUB_TOKEN 即可，
+# 本工作流只操作当前仓库（server-update），使用 GITHUB_TOKEN 即可，
 # 无需额外配置 secret。
 
 on:
