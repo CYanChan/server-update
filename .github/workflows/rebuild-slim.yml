@@ -71,16 +71,25 @@ jobs:
 
           # 版本号取语义版本最大值。旧实现用默认排序（按创建时间）取 .[0]，
           # 一旦补发过旧版本 Release 就会算错。
-          LAST=$(gh release list --repo "$REPO" --limit 100 --json tagName \
-                 --jq '[.[].tagName | select(test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))]
-                       | sort_by(ltrimstr("v") | split(".") | map(tonumber))
-                       | if length == 0 then "" else .[-1] end' 2>/dev/null || echo "")
+          # 2026-12-10: 迁移到 server-update 后仓库里只剩 tag、没有 Release
+          #   （13 个历史 tag 随 fork 一起带了过来）。若只看 Release 会从
+          #   v1.0.0 重新起步，撞上已存在的 v1.0.0 tag，且版本号倒退。
+          #   → 改为 releases ∪ tags 取并集最大值，迁移后直接续到 v1.13.0。
+          REL_TAGS=$(gh release list --repo "$REPO" --limit 100 --json tagName \
+                     --jq '.[].tagName' 2>/dev/null || true)
+          ALL_TAGS=$(gh api "repos/$REPO/tags?per_page=100" \
+                     --jq '.[].name' 2>/dev/null || true)
+          LAST=$(printf '%s\n%s\n' "$REL_TAGS" "$ALL_TAGS" \
+                 | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
+                 | sort -u \
+                 | sort -t. -k1.2,1n -k2,2n -k3,3n \
+                 | tail -n1 || true)
 
           if [ -z "$LAST" ]; then
-            # 全新仓库尚无任何 Release：从 v1.0.0 起步
+            # 全新仓库尚无任何 Release/tag：从 v1.0.0 起步
             NEXT="v1.0.0"
             TITLE_VER="1.0.0"
-            echo "尚无历史 Release，首个版本 $NEXT"
+            echo "尚无历史 Release/tag，首个版本 $NEXT"
           else
             BASE=$(echo "$LAST" | sed -n 's/^v\([0-9]*\)\.\([0-9]*\)\.[0-9]*$/\1.\2/p')
             if [ -z "$BASE" ]; then BASE="1.0"; fi
