@@ -62,6 +62,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install 32-bit runtime for SteamCMD
+        run: |
+          set -euo pipefail
+          # get-buildid.py 在 steamcmd.net 镜像陈旧(>24h)时会改用实时 SteamCMD,
+          # 而 SteamCMD 是 32 位程序, 需要 lib32gcc-s1/lib32stdc++6。
+          sudo dpkg --add-architecture i386
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lib32gcc-s1 lib32stdc++6
+
       - name: Fetch current buildid
         run: |
           set -euo pipefail
